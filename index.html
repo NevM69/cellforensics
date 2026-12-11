@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>CellForensics — décodeur et géolocalisation 3GPP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>CellForensics</h1>
+  <p>Décodeur et géolocalisation 3GPP, 100 % local : aucune donnée ne quitte votre navigateur.</p>
+</header>
+<nav id="tabs">
+  <button data-tab="geo" class="on">Géolocalisation</button>
+  <button data-tab="sms">SMS PDU</button>
+  <button data-tab="ids">Identifiants</button>
+  <button data-tab="pb">Protobuf</button>
+  <button data-tab="hash">SHA-256</button>
+</nav>
+<main>
+  <section id="geo">
+    <div class="panel">
+      <h2>Sites relevés</h2>
+      <p class="hint">TA et azimut pour la cellule serveuse. RSRP : au moins deux sites (comparaison relative).</p>
+      <div id="sites"></div>
+      <div class="row">
+        <button id="add">+ Site</button>
+        <button id="demo">Exemple fictif</button>
+      </div>
+      <details>
+        <summary>Hypothèses du modèle</summary>
+        <label>Exposant d’affaiblissement n <input id="n" type="number" value="3.5" step="0.1" min="2" max="6"></label>
+        <label>Écart-type RSRP (dB) <input id="srsrp" type="number" value="8" min="1" max="20"></label>
+        <label>Tolérance d’azimut (°) <input id="saz" type="number" value="12" min="1" max="60"></label>
+        <label>Tolérance intérieure NLOS (×) <input id="nlos" type="number" value="3" min="1" max="10"></label>
+      </details>
+      <button id="run" class="primary">Calculer</button>
+      <p id="geoErr" class="err" role="alert"></p>
+    </div>
+    <div class="panel">
+      <canvas id="map" width="900" height="900" aria-label="Carte de probabilité"></canvas>
+      <p class="legend"><span class="k c50"></span>50 % <span class="k c90"></span>90 % <span class="k c95"></span>95 % <span class="k pk"></span>pic <span class="k st"></span>site</p>
+      <div id="stats"></div>
+      <button id="export" disabled>Exporter GeoJSON (QGIS)</button>
+    </div>
+  </section>
+
+  <section id="sms" hidden>
+    <div class="panel wide">
+      <h2>SMS PDU (3GPP TS 23.040)</h2>
+      <textarea id="smsIn" rows="4" spellcheck="false">07917283010010F5040BC87238880900F10000993092516195800AE8329BFD4697D9EC37</textarea>
+      <label class="inline"><input type="checkbox" id="smsc" checked> La PDU commence par l’adresse SMSC</label>
+      <button class="primary" id="smsGo">Décoder</button>
+      <pre id="smsOut"></pre>
+    </div>
+  </section>
+
+  <section id="ids" hidden>
+    <div class="panel wide">
+      <h2>Identifiants</h2>
+      <label>Type
+        <select id="idType">
+          <option value="IMEI">IMEI / IMEISV</option>
+          <option value="IMSI">IMSI</option>
+          <option value="ECGI">ECI 4G (28 bits)</option>
+          <option value="NCI">NCI 5G (36 bits)</option>
+        </select>
+      </label>
+      <label>Valeur <input id="idIn" value="490154203237518" spellcheck="false"></label>
+      <label>Longueur MNC (IMSI) <select id="mnc"><option>2</option><option>3</option></select></label>
+      <label>Bits gNB ID (NCI) <input id="gnb" type="number" value="24" min="22" max="32"></label>
+      <button class="primary" id="idGo">Décoder</button>
+      <pre id="idOut"></pre>
+    </div>
+  </section>
+
+  <section id="pb" hidden>
+    <div class="panel wide">
+      <h2>Protobuf sans schéma .proto</h2>
+      <p class="hint">Hexadécimal. Les types « texte » et « message » sont des interprétations probables, à vérifier.</p>
+      <textarea id="pbIn" rows="4" spellcheck="false">089601120774657374696e671a03089601</textarea>
+      <button class="primary" id="pbGo">Décoder</button>
+      <pre id="pbOut"></pre>
+    </div>
+  </section>
+
+  <section id="hash" hidden>
+    <div class="panel wide">
+      <h2>Empreinte d’une pièce</h2>
+      <p class="hint">Scellez le fichier brut avant tout traitement. Fichier chargé en mémoire : limite 2 Go.</p>
+      <input type="file" id="file" multiple>
+      <pre id="hashOut"></pre>
+    </div>
+  </section>
+</main>
+<footer>Outil d’aide à l’analyse : les zones calculées sont des estimations dépendant des hypothèses, pas une preuve de présence. À utiliser uniquement sur des données obtenues légalement.</footer>
+<script src="js/geo.js"></script>
+<script src="js/decoders.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
