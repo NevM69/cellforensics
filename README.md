@@ -19,6 +19,12 @@ Ouvrez `index.html` dans un navigateur récent. Cliquez sur « Exemple fictif »
 
 Tests : `npm test` (Node 18 ou plus) et `python3 -m unittest discover -s tests` (Python 3.9 ou plus)
 
+## Script Python et dossier technique
+
+`python3 python/vraisemblance.py docs/exemple_sites.csv -o zones.geojson` : même modèle que l’application, calculé en Lambert-93 (France métropolitaine). Le même CSV s’importe dans l’onglet Géolocalisation.
+
+Le [dossier technique](docs/DOSSIER.md) rassemble les sources de preuves, spécifications, méthodes et limites.
+
 ## Chaîne Android
 
 Scripts Python sans dépendance, à utiliser uniquement sur un appareil que vous êtes autorisé à analyser.

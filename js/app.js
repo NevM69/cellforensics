@@ -116,13 +116,26 @@
 
   $('add').addEventListener('click', () => { addSite(); invalidate(); });
   $('run').addEventListener('click', run);
-  $('geo').addEventListener('input', invalidate);
+  $('geo').addEventListener('input', (e) => { if (e.target.id !== 'csv') invalidate(); });
   $('demo').addEventListener('click', () => {
     $('sites').textContent = '';
     addSite({ lat: 46.2, lon: 6.14, ta: 9, azimuth: 60, rsrp: -92 });
     addSite({ lat: 46.2075, lon: 6.1515, azimuth: 220, rsrp: -97 });
     addSite({ lat: 46.1975, lon: 6.1545, azimuth: 300, rsrp: -101 });
     run();
+  });
+  // même format que python/vraisemblance.py
+  $('csv').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    $('geoErr').textContent = '';
+    try {
+      const rows = Geo.parseSitesCsv(await file.text());
+      $('sites').textContent = '';
+      rows.forEach(addSite);
+      run();
+    } catch (err) { invalidate(); $('geoErr').textContent = err.message; }
+    e.target.value = '';
   });
   $('export').addEventListener('click', () => {
     const gj = Geo.toGeoJSON(grid, [0.5, 0.9, 0.95], { outil: 'CellForensics', genere_utc: new Date().toISOString(), hypotheses: options(), sites: grid.sites.map(({ x, y, ring, ...s }) => s) });

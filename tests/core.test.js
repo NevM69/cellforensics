@@ -97,3 +97,12 @@ test('contours : aire signée égale au nombre de cellules (grilles aléatoires)
     assert.equal(area, prob.reduce((a, b) => a + b, 0));
   }
 });
+
+test('import CSV', () => {
+  const rows = G.parseSitesCsv(require('node:fs').readFileSync(__dirname + '/../docs/exemple_sites.csv', 'utf8'));
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].ta, 9);
+  assert.equal(rows[1].ta, undefined);
+  assert.equal(G.parseSitesCsv('lat;lon\n46,2;6,14')[0].lat, 46.2);
+  assert.throws(() => G.parseSitesCsv('a,b\n1,2'));
+});

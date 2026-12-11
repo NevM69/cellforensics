@@ -244,5 +244,29 @@
     return { type: 'FeatureCollection', metadata: meta, features };
   }
 
-  return { C, TA_MAX, taStep, taRing, projector, bearing, angleDiff, antennaLoss, computeGrid, hdrThreshold, traceRings, summary, toGeoJSON };
+  /* CSV : lat, lon, tech, mu, ta, azimuth, hpbw, rsrp (séparateur , ou ;) */
+  function parseSitesCsv(text) {
+    const lines = String(text).replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
+    if (lines.length < 2) throw new Error('CSV vide.');
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const split = (l) => l.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
+    const head = split(lines[0]).map((h) => h.toLowerCase());
+    if (!head.includes('lat') || !head.includes('lon')) throw new Error('Colonnes lat et lon obligatoires.');
+    return lines.slice(1).map((line, i) => {
+      const cells = split(line);
+      const site = {};
+      for (const key of ['lat', 'lon', 'mu', 'ta', 'azimuth', 'hpbw', 'rsrp']) {
+        const raw = cells[head.indexOf(key)];
+        if (!raw) continue;
+        const value = Number(sep === ';' ? raw.replace(',', '.') : raw);
+        if (!Number.isFinite(value)) throw new Error(`Ligne ${i + 2} : ${key} non numérique.`);
+        site[key] = value;
+      }
+      site.tech = (cells[head.indexOf('tech')] || 'LTE').toUpperCase();
+      if (!TA_MAX[site.tech]) throw new Error(`Ligne ${i + 2} : technologie inconnue.`);
+      return site;
+    });
+  }
+
+  return { parseSitesCsv, C, TA_MAX, taStep, taRing, projector, bearing, angleDiff, antennaLoss, computeGrid, hdrThreshold, traceRings, summary, toGeoJSON };
 });
