@@ -26,3 +26,14 @@ canvas{width:100%;height:auto;background:#010409;border-radius:8px}
 pre{white-space:pre-wrap;word-break:break-all;background:var(--bg);padding:10px;border-radius:6px;min-height:40px}
 .err{color:var(--c50);margin:6px 0 0}
 footer{font-size:13px;padding-top:18px;padding-bottom:30px}
+.scroll{overflow-x:auto;margin-bottom:8px}
+table{border-collapse:collapse;font-size:12px;white-space:nowrap}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+tr.del td{background:#4a1d1d}tr.old td{background:#43350f}
+code{font-size:12px;word-break:break-all}.chain{padding-left:20px}
+#android h2{margin-top:14px}
+.row{flex-wrap:wrap;align-items:center}
+input[type=file]{max-width:100%}
+#andInfo{overflow-wrap:anywhere}
+.panel{min-width:0}
+#android[hidden]{display:none}

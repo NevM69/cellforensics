@@ -18,6 +18,7 @@
   <button data-tab="ids">Identifiants</button>
   <button data-tab="pb">Protobuf</button>
   <button data-tab="hash">SHA-256</button>
+  <button data-tab="android">Android</button>
 </nav>
 <main>
   <section id="geo">
@@ -94,10 +95,35 @@
       <pre id="hashOut"></pre>
     </div>
   </section>
+
+  <section id="android" hidden>
+    <div class="panel wide">
+      <h2>Chaîne forensique Android</h2>
+      <ol class="chain">
+        <li><b>Acquisition</b> <code>python3 android/acquire.py cas01 --authorized</code></li>
+        <li><b>Récupération</b> <code>python3 android/sqlite_wal.py locations.db --json rapport.json</code></li>
+        <li><b>ALEAPP + KML</b> <code>aleapp.py … --custom_artifacts_path android/aleapp</code></li>
+      </ol>
+      <h2>Enregistrements récupérés</h2>
+      <div class="row">
+        <button id="andDemo" class="primary">Démonstration fictive</button>
+        <label class="inline">ou charger un rapport.json <input type="file" id="andReport" accept=".json"></label>
+      </div>
+      <p id="andInfo" class="hint"></p>
+      <div class="scroll"><table id="andTable"></table></div>
+      <button id="andKml" disabled>Exporter KML</button>
+      <h2>Vérifier une acquisition</h2>
+      <p class="hint">Sélectionnez le dossier produit par <code>acquire.py</code> : chaque empreinte du manifeste est recalculée localement.</p>
+      <input type="file" id="andDir" webkitdirectory multiple>
+      <pre id="andCheck"></pre>
+    </div>
+  </section>
 </main>
 <footer>Outil d’aide à l’analyse : les zones calculées sont des estimations dépendant des hypothèses, pas une preuve de présence. À utiliser uniquement sur des données obtenues légalement.</footer>
 <script src="js/geo.js"></script>
 <script src="js/decoders.js"></script>
 <script src="js/app.js"></script>
+<script src="js/demo-android.js"></script>
+<script src="js/android.js"></script>
 </body>
 </html>

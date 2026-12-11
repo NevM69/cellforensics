@@ -11,12 +11,34 @@ Application web de forensique réseau cellulaire (3GPP). Elle fonctionne **enti�
 | Identifiants | IMEI / IMEISV (Luhn), IMSI, ECI 4G, NCI 5G |
 | Protobuf | Décodage sans fichier `.proto` |
 | SHA-256 | Empreinte des pièces avant traitement |
+| Android | Affichage des enregistrements récupérés, export KML, vérification d’une acquisition |
 
 ## Utilisation
 
 Ouvrez `index.html` dans un navigateur récent. Cliquez sur « Exemple fictif » pour un cas de démonstration.
 
-Tests (Node 18 ou plus) : `npm test`
+Tests : `npm test` (Node 18 ou plus) et `python3 -m unittest discover -s tests` (Python 3.9 ou plus)
+
+## Chaîne Android
+
+Scripts Python sans dépendance, à utiliser uniquement sur un appareil que vous êtes autorisé à analyser.
+
+```bash
+# 1. Acquisition logique (débogage USB autorisé sur l'appareil)
+python3 android/acquire.py cas01 --authorized --pull /sdcard/DCIM
+python3 android/acquire.py cas01 --verify
+
+# 2. Démonstration sur des données fictives : base avec suppressions restées dans le WAL
+python3 android/make_demo.py demo
+python3 android/sqlite_wal.py demo/data/data/org.example.demotrack/databases/locations.db --json rapport.json
+
+# 3. Dans ALEAPP : positions présentes et supprimées, avec KML
+python3 aleapp.py -t fs -i demo -o sortie --custom_artifacts_path /chemin/vers/cellforensics/android/aleapp
+```
+
+Créez le dossier `sortie` avant l’étape 3. Le module ALEAPP vise l’application fictive « DemoTrack » : adaptez `paths` et les colonnes à l’application étudiée. Il a été testé avec la version d’ALEAPP du 10 décembre 2026.
+
+**Limites** : l’acquisition est logique (les bases privées des applications ne sont pas accessibles sans accès root) et n’a été testée qu’avec un ADB simulé. La récupération SQLite lit les pages feuilles de la base et du WAL ; elle ne fouille ni les freeblocks ni l’espace libre, ne suit pas les pages de débordement et ne traite pas les bases chiffrées.
 
 ## Modèle de géolocalisation
 

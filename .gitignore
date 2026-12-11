@@ -3,3 +3,9 @@ node_modules/
 *.geojson
 *.pcap
 *.pdu
+__pycache__/
+demo/
+rapport.json
+acquisitions/
+*.db
+*.db-wal
